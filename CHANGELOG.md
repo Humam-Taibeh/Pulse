@@ -18,6 +18,10 @@ long after `VERSION` had become the single source.
 ## [Unreleased]
 
 ### Fixed
+- **Module titles were cut off on narrow windows.** At common widths the page
+  header trimmed titles such as "Maintenance & Security". The search box,
+  filter and counters now move to their own row when they do not fit beside
+  the title.
 - **Crash while shutting down on PySide6 6.12.0.** After a fully green test
   run the process sometimes aborted (exit code `0xC0000409`) inside
   `PySide::destroyQCoreApplication`. CI and release builds installed 6.12.0
