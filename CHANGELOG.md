@@ -15,6 +15,14 @@ long after `VERSION` had become the single source.
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **Crash while shutting down on PySide6 6.12.0.** After a fully green test
+  run the process sometimes aborted (exit code `0xC0000409`) inside
+  `PySide::destroyQCoreApplication`. CI and release builds installed 6.12.0
+  because the requirement allowed any 6.x, so it is now capped below 6.12.
+
 ## [10.18.1] — 2026-10-10
 
 ### Fixed — a full repository audit, triggered by a direct question
