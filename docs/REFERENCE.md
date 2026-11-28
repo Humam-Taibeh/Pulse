@@ -425,3 +425,48 @@ The ambient-field figures this section used to qualify — ~10.9% of one core on
 ---
 
 [Back to top](#top) · [README](../README.md)
+
+## Features in detail
+
+### Software Management
+- **Curated `winget` catalogs** across four tabs — Browsers & Media, Development & Tools, Gaming Launchers, System Runtimes & Utilities — with a per-app checkbox selector, live search and **authentic full-colour vendor logos** — the real artwork, gradients and all, each centred at 20px in a uniform 36px well. 36 of the 37 bundled marks are full colour (Cursor's own brand cube is monochrome); six catalog apps have no authentic logo in any open licensed set and fall back to the app's own installed binary artwork, then to a neutral "no logo available" glyph. Nothing is ever invented
+- **Update Center** — live audit of installed apps with per-app version deltas; update exactly what you tick
+- **Microsoft Office Suite** deployment through the official ODT, driven by an in-app wizard
+- **Startup Manager** — Run keys, Startup folders and third-party sign-in / boot **scheduled tasks**, each with an instant, reversible toggle (`\Microsoft\Windows\` tasks are never listed). Where Windows' Diagnostics-Performance log is readable, a row says how long that entry **actually** delayed recent boots — `DELAYS BOOT 3.8s` — and everywhere else the badge is labelled an estimate rather than passing for a measurement
+- **Leftovers Cleaner** — finds what uninstalled software left behind: startup entries and scheduled tasks whose program is **provably** gone from a mounted local disk, app folders their own uninstaller marked dead, and right-click entries pointing at deleted binaries. Nothing under Windows' own directories is ever flagged, and name-alike folders are deliberately not guessed at. Every purge re-scans first, takes a restore point, and backs each item up — `.reg` exports, task XML, and folders **moved** aside rather than deleted, indexed under `HKCU\Software\Pulse\Backups` — so *Restore Last Purge* puts it all back
+- **PATH Doctor** (`VerifyEnvironment`) — resolves Git, Python, Java, Node, VS Code, GCC and Ollama, repairs missing user-PATH entries from known install roots, and sets `JAVA_HOME` when resolvable — then **scans the whole system PATH** (both scopes, read from the registry) for dead and duplicate entries. Every finding is one scannable `[TAG] name -> path` line; the PATH scan reports and never removes, because a folder that is merely offline looks exactly like a dead one
+
+### System & Tweaks
+- **Data-driven tweak engine** — every tweak (Dark Mode, Mouse Acceleration, Minimalist Taskbar, Classic Context Menu, Game Mode) is a *declarative catalog entry* processed by one generic function, not bespoke code
+- **Pulse Power Plan** — unlocks the hidden Ultimate Performance scheme
+- **Network & Ping Optimizer** plus **DNS Profiles** — per-adapter switching to Cloudflare / Quad9 / AdGuard, each with a real way back
+- **Right-Click Menu Manager** — prune shell context-menu extensions through Windows' own official block list
+- **Edge & OneDrive removal** with automatic pre-removal backups and one-click reinstall/restore. Edge's purge resolves its own versioned `setup.exe`, disables both EdgeUpdate services and unregisters its scheduled tasks before removing the payload — and when a build **refuses** (`setup.exe` exit 93, winget 1603) it escalates rather than retrying: Microsoft's own `AllowUninstall` EdgeUpdate policy, then the DMA-compliant EEA path, then forceful Appx de-registration *and* de-provisioning so it cannot return for the next user. Both the policy and the region are restored in a `finally`. OneDrive's evacuates **every** local sync root — the personal folder, each `OneDrive - <Organisation>` tenant folder, and any root redirected off the profile — into `%LOCALAPPDATA%\PULSE\Backups\OneDrive` before the uninstaller runs, treats "already not installed" as success, and clears the leftover `HKCU\Software\Microsoft\OneDrive` hive plus any folders left **empty** (never one that still holds a file). Each hub offers a third row that opens what was saved
+
+### Maintenance & Security
+- **SFC + DISM automation** with in-place retry logic and live scan progress
+- **Aggressive cache clean**, drive optimization, `Windows.old` removal, hibernation toggle
+- **Storage Analyzer** — what is actually filling a drive
+- **Driver backup** and missing-driver scan
+- **Restore Point Browser** — every System Restore checkpoint on the machine, listed
+
+### Privacy
+- Bloatware removal, telemetry shutdown, Advertising ID and Activity History disablement — three granular, individually probeable actions. The old composite "Apply ALL Privacy Settings" card is gone: bundling is the job of the **Playbooks** below, which compose named steps a user can see, reorder and drop
+- The purge's 48-row catalog carries **quick-select pills** — *Select All Installed* and *Select All Stubs*, which are different decisions (an app registered on this PC versus a Start-menu tile Windows has not downloaded yet) — plus a **debounced filter** by name or package ID. Neither pill can touch the optional Xbox tier, and both are scoped to what the filter is actually showing
+
+### Reporting & Automation
+- **Health & Drift Report** — read-only snapshot of applied-tweak drift, drives, restore-point status, startup load and system facts, exportable as a **self-contained HTML deliverable** (inline styles, no scripts, opens offline years later) or as diffable JSON
+- **Ctrl+K command palette** — fuzzy search over every operation, with typo tolerance (a bounded Damerau-Levenshtein pass, so `cahce` finds Aggressive Cache Clean), **Arabic query support** (Arabic words for update, clean and speed up reach the operations they name, with common letter variants and diacritics normalised away), and English verb matching (`uninstall` finds Remove Bloatware)
+- **Playbooks** — declarative machine baselines as JSON (*Gamer Rig Setup*, *Privacy Hardening*, *Post-Install Clean*), validated against the live catalog at load time, previewable under `-WhatIf`, and run one step at a time through the ordinary dispatcher
+- **Activation Status** — read-only Windows & Office licence report (state, channel, expiry) in plain English; it reports only, and hands activation itself off to Windows' own settings page
+- **Battery & Power Health** — wear level, cycle count, active power plan
+- **Session log** at `%LOCALAPPDATA%\Pulse\logs\` (5 MB rotation, 5 archives), viewable in-app
+
+### Experience
+- **A static obsidian canvas** — one two-stop gradient (`#101216` → `#090A0B`), and nothing else. v10.5 froze the ambient field; v10.6 deleted it, along with its OpenGL renderer, its capability probe, its frame governor and the occlusion system that existed to make a moving background affordable. An idle window now paints nothing at all
+- **Three theme modes** — Premium Dark, Clean Light, and **System Sync**, which follows Windows' own light/dark setting and changes with it while the app is open. What is read from Windows is the *preference*, never a colour: every token still comes from Pulse's own two palettes, whose semantic per-module accents resolve differently per theme so light mode clears its contrast floors
+- **`Ctrl+K` command palette** over the whole catalog, plus a full keyboard layer (grid navigation, module jumps, filter, shortcut sheet)
+- **A Settings surface** — grouped the way Windows 11 groups its own: appearance, system protection (the newest restore point, and a button to take one), configuration management, and updates (a second, synced view onto the same self-updater check the sidebar badge already drives — one source of truth, two places to read it). *Export Setup* writes this PC's applied tweaks and catalogued apps to a `.pulse.json` profile and *Import & Apply* runs one on another machine — a profile **is** a playbook, so it is validated against the live catalog and can never name an operation the GUI could not already run. Pinned to the very bottom of the sidebar, past the module list, matching the Fluent/Windows-11 placement for a Settings destination
+- **English / Arabic display language** — a manual choice under Settings → General, scoped to the surfaces a user reaches before choosing what to do (Settings itself, the sidebar's own chrome, shared dialog chrome), not a full-app translation yet. Choosing Arabic mirrors the shell's layout direction independently of what has been translated so far — RTL is a layout question, not a translation one — with [frontend/i18n.py](../src/frontend/i18n.py) naming exactly what still reads in English and why
+- **Durable preferences** — the theme CHOICE (including "follow Windows"), the display language, window geometry and drawer state survive restarts; per-task history powers each card's *"Ran 3d ago · ~2m"* caption and its `ACTION DUE` badge
+- **Self-updater** ([utils/updater.py](../src/utils/updater.py)) with SHA-256 verification and a silent-on-failure network policy, wired into the GUI via a background check on launch plus the sidebar footer's version label ("Check for updates" on click). Live from v10.4 onward: `tools/build_release.ps1` emits `SHA256SUMS` beside the installer, which is what the updater verifies a download against — see [Safety Model](../README.md#safety-model).
