@@ -11,11 +11,7 @@ pyinstaller>=6.0
 # Regression suite:  python -m pytest tests
 # The window tests need a REAL top-level window (they send live Win32
 # messages), so they are skipped under QT_QPA_PLATFORM=offscreen.
-# Held below 9.2: with pytest 9.2.0 / pluggy 1.7.0 the Windows run passed
-# every test and then crashed while shutting down (exit 0xC0000409).
-# The last clean run used 9.1.1 / 1.6.0.
-pytest>=8.0,<9.2
-pluggy<1.7
+pytest>=8.0
 
 # Setup wizard artwork: tools/make_installer_art.py renders the banner and
 # header mark from assets/pulse.ico, and tests/test_packaging.py reads them
@@ -28,4 +24,6 @@ pluggy<1.7
 # author's machine only as a dependency of an unrelated package, which is
 # exactly the kind of accident that passes locally and fails on a clean
 # runner.
-Pillow>=10.0
+# Held below 13 while checking a Windows shutdown crash (exit 0xC0000409);
+# the last clean run used 12.3.0.
+Pillow>=10.0,<13
