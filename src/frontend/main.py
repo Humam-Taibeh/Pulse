@@ -985,6 +985,25 @@ class WelcomePage(QWidget):
         self._tick_pulse()
 
 
+class _ModuleSearchBox(QFrame):
+    """The header's in-page filter: 220px wide when the row has the room,
+    and willing to give some of it back when it does not. A fixed width
+    made the module title the thing that lost, and it was cut off."""
+
+    PREFERRED_W = 220
+    MIN_W = 160
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setMinimumWidth(self.MIN_W)
+        self.setMaximumWidth(self.PREFERRED_W)
+
+    def sizeHint(self):            # noqa: N802 - Qt casing
+        hint = super().sizeHint()
+        hint.setWidth(self.PREFERRED_W)
+        return hint
+
+
 class CategoryPage(QWidget):
     """One category: header (back · title · home) + scrollable card grid.
 
@@ -1114,6 +1133,14 @@ class CategoryPage(QWidget):
         head.addLayout(title_col)
         head.addStretch()
 
+        # The controls live in their own widget so that, on a window too
+        # narrow for them AND the whole title, they move to a second row
+        # (_reflow_head) instead of squeezing the title until it is cut off.
+        self._tools = QWidget()
+        tools = QHBoxLayout(self._tools)
+        tools.setContentsMargins(0, 0, 0, 0)
+        tools.setSpacing(TH.SPACE["sm"])
+
         # -- v1.1 INSTANT filter: text, ahead of the status combo --------
         # The v1.0 note below explains why a free-text box was removed
         # from here once already — it sat on screen at the same time as
@@ -1132,9 +1159,9 @@ class CategoryPage(QWidget):
         # display language's translated title/description, so pasting the
         # Arabic text actually on screen matches even when it is not one
         # of SEARCH_ALIASES' curated verbs. See _card_matches_query.
-        self._search_field = QFrame()
+        self._search_field = _ModuleSearchBox()
         self._search_field.setObjectName("categorySearchField")
-        self._search_field.setFixedSize(220, TH.CONTROL_H)
+        self._search_field.setFixedHeight(TH.CONTROL_H)
         search_lay = QHBoxLayout(self._search_field)
         search_lay.setContentsMargins(TH.SPACE["sm"], 0, TH.SPACE["sm"], 0)
         search_lay.setSpacing(TH.SPACE["sm"])
@@ -1161,7 +1188,7 @@ class CategoryPage(QWidget):
         self._search.textChanged.connect(lambda _t: self.refresh_filter())
         self._search.installEventFilter(self)
         search_lay.addWidget(self._search, 1)
-        head.addWidget(self._search_field, 0, Qt.AlignmentFlag.AlignVCenter)
+        tools.addWidget(self._search_field, 0, Qt.AlignmentFlag.AlignVCenter)
 
         # -- v1.0 STATUS filter: the header's right-hand side ------------
         # This was a free-text "Filter…" box, which sat on screen at the
@@ -1181,11 +1208,11 @@ class CategoryPage(QWidget):
         for label_key, key in self.FILTERS:
             self._filter.addItem(i18n.tr(label_key, lang), key)
         self._filter.currentIndexChanged.connect(lambda _i: self.refresh_filter())
-        head.addWidget(self._filter, 0, Qt.AlignmentFlag.AlignVCenter)
+        tools.addWidget(self._filter, 0, Qt.AlignmentFlag.AlignVCenter)
 
         self._count_chip = QLabel()
         self._count_chip.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        head.addWidget(self._count_chip, 0, Qt.AlignmentFlag.AlignVCenter)
+        tools.addWidget(self._count_chip, 0, Qt.AlignmentFlag.AlignVCenter)
 
         # -- the applied ratio (v10.14) ---------------------------------
         # "12 OF 24 APPLIED", beside the count it qualifies. The cards have
@@ -1201,8 +1228,20 @@ class CategoryPage(QWidget):
         self._applied_chip = QLabel()
         self._applied_chip.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._applied_chip.hide()
-        head.addWidget(self._applied_chip, 0, Qt.AlignmentFlag.AlignVCenter)
-        lay.addLayout(head)
+        tools.addWidget(self._applied_chip, 0, Qt.AlignmentFlag.AlignVCenter)
+
+        self._lead = head
+        self._tools_stacked = False
+        self._head_grid = QGridLayout()
+        self._head_grid.setContentsMargins(0, 0, 0, 0)
+        self._head_grid.setHorizontalSpacing(TH.SPACE["sm"])
+        self._head_grid.setVerticalSpacing(TH.SPACE["sm"])
+        self._head_grid.setColumnStretch(0, 1)
+        self._head_grid.addLayout(head, 0, 0)
+        self._head_grid.addWidget(
+            self._tools, 0, 1, Qt.AlignmentFlag.AlignRight
+            | Qt.AlignmentFlag.AlignVCenter)
+        lay.addLayout(self._head_grid)
 
         # -- card grid ----------------------------------------
         self._scroll = QScrollArea()
@@ -1463,6 +1502,33 @@ class CategoryPage(QWidget):
             self._t, TH.resolve_accent(self._t, self.category["accent"]),
             filtered=filtering))
         self._sync_applied_chip()
+        self._reflow_head()
+
+    def _reflow_head(self):
+        """One header row when everything fits at its preferred width,
+        otherwise the controls take a second row under the title. Decided
+        from size hints, which do not depend on the current arrangement,
+        so it cannot oscillate."""
+        margins = self.layout().contentsMargins()
+        available = self.width() - margins.left() - margins.right()
+        self._tools.layout().invalidate()
+        self._lead.invalidate()
+        needed = (self._lead.sizeHint().width()
+                  + self._head_grid.horizontalSpacing()
+                  + self._tools.sizeHint().width())
+        stacked = needed > available
+        if stacked == self._tools_stacked:
+            return
+        self._tools_stacked = stacked
+        self._head_grid.removeWidget(self._tools)
+        row, column = (1, 0) if stacked else (0, 1)
+        self._head_grid.addWidget(
+            self._tools, row, column, Qt.AlignmentFlag.AlignRight
+            | Qt.AlignmentFlag.AlignVCenter)
+
+    def resizeEvent(self, event):  # noqa: N802 - Qt casing
+        super().resizeEvent(event)
+        self._reflow_head()
 
     def _sync_applied_chip(self):
         """How much of this module is already in effect.
@@ -1804,6 +1870,8 @@ class CategoryPage(QWidget):
                 rule.setStyleSheet(TH.hub_group_rule_qss(t, accent))
         for card in self.cards:
             card.apply_theme(t)
+        # again, now that the title and tagline have their new fonts
+        self._reflow_head()
 
     def retranslate(self, lang: str):
         """This page is built once per module and kept alive for the
