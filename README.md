@@ -33,6 +33,10 @@
 <td align="center" valign="top" width="50%"><img src="docs/screenshots/02-software.jpg" alt="Software management" width="100%"><br><sub>Software management</sub></td>
 </tr>
 <tr>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/05-system-tweaks.jpg" alt="System and tweaks" width="100%"><br><sub>System and tweaks</sub></td>
+<td align="center" valign="top" width="50%"><img src="docs/screenshots/06-maintenance.jpg" alt="Maintenance and security" width="100%"><br><sub>Maintenance and security</sub></td>
+</tr>
+<tr>
 <td align="center" valign="top" width="50%"><img src="docs/screenshots/03-utilities.jpg" alt="Utilities and reports" width="100%"><br><sub>Utilities and reports</sub></td>
 <td align="center" valign="top" width="50%"><img src="docs/screenshots/04-settings.jpg" alt="Settings" width="100%"><br><sub>Settings</sub></td>
 </tr>
