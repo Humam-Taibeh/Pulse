@@ -9,11 +9,6 @@ seriously and appreciate responsible disclosure.
 
 ## 📦 Supported Versions
 
-| Version | Supported |
-|---|---|
-| 6.x (current) | ✅ |
-| < 6.0 | ❌ |
-
 Only the latest release on `master` receives security fixes.
 
 ## 🚨 Reporting a Vulnerability
