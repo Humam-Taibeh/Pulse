@@ -1,0 +1,10 @@
+# TEMPORARY: runs the whole CI on this branch before it is merged.
+name: tmp full ci
+on:
+  push:
+    branches: [fix/header-title]
+permissions:
+  contents: read
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
