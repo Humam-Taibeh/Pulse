@@ -24,6 +24,7 @@ pytest>=8.0
 # author's machine only as a dependency of an unrelated package, which is
 # exactly the kind of accident that passes locally and fails on a clean
 # runner.
-# Held below 13 while checking a Windows shutdown crash (exit 0xC0000409);
-# the last clean run used 12.3.0.
+# Held below 13: with Pillow 13.0.0 the Windows CI run passed every test and
+# then crashed while shutting down (exit 0xC0000409); with Pillow 12 it exits
+# cleanly. Lift the cap once a newer release passes that run.
 Pillow>=10.0,<13
