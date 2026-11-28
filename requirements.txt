@@ -4,5 +4,10 @@
 #  Build-time tooling (PyInstaller) lives in requirements-dev.txt
 # ==============================================================
 
-# Qt 6 bindings — the entire GUI layer
-PySide6>=6.6,<7
+# Qt 6 bindings — the entire GUI layer.
+# Capped below 6.12: PySide6 6.12.0 aborts while Python is shutting down
+# ("pure virtual call" in QObject::~QObject, from
+# PySide::destroyQCoreApplication; Windows exit code 0xC0000409). The test
+# suite hit it after every test had passed. Raise the cap only after the
+# whole suite exits cleanly many times in a row on the new release.
+PySide6>=6.6,<6.12
