@@ -19,4 +19,4 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: Humam-Taibeh/project-standards@364139b0dcaa3b8b4ea52cbdbcb9349d694491d9
+      - uses: Humam-Taibeh/ProjectStandards@9a0516726d71d1e62d752f65090f90f3de74e68c # main
